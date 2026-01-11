@@ -49,12 +49,15 @@ public class MainServlet extends HttpServlet {
 
                 int rank = 1;
                 for (TeamDetails team : leaderBoard) {
-                    printer.println("  " + rank + ". Team: " + team.getName() + " Score: " + team.getSeasonScore());
+                    printer.println("  " + rank + ". Team: " + team.getName() + " Score: " + team.getSeasonScore() + "\n");
 
                     List<MatchDetails> matches = ejbRequest.getMatchesOfTeam(team.getId());
                     for (MatchDetails match : matches) {
                         String opponentTeamId = match.getHomeTeamId().equals(team.getId()) ? match.getAwayTeamId() : match.getHomeTeamId();
                         TeamDetails opponentTeam = ejbRequest.getTeam(opponentTeamId);
+
+                        List<PlayerDetails> players = ejbRequest.getPlayersOfTeam(team.getId());
+
                         String result;
                         if ((match.getHomeTeamId().equals(team.getId()) && match.getHomeScore() > match.getAwayScore()) ||
                             (match.getAwayTeamId().equals(team.getId()) && match.getAwayScore() > match.getHomeScore())) {
@@ -65,7 +68,11 @@ public class MainServlet extends HttpServlet {
                             result = "Lost";
                         }
                         printer.println("      Match vs " + opponentTeam.getName() + " on " + match.getMatchDate() + ": " + result +
-                                        " (" + match.getTeamScore(team.getId()) + "-" + match.getTeamScore(opponentTeam.getId()) + ")");
+                                        " (" + match.getTeamScore(team.getId()) + "-" + match.getTeamScore(opponentTeam.getId()) + ")\n");
+                        printer.println("        Players on team:");
+                        for (PlayerDetails player : players) {
+                            printer.println("          " + player.getName() + " - " + player.getPosition() + " - Salary: " + player.getSalary());
+                        }
                     }
 
                     rank++;
