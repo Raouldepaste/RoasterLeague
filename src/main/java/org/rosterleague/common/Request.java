@@ -11,6 +11,8 @@
  */
 package org.rosterleague.common;
 
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -64,4 +66,11 @@ public interface Request {
     void removeTeam(String teamId);
 
     void clearAllEntities();
+
+    void addMatch(MatchDetails matchDetails);
+
+    List<LeagueDetails> getAllLeagues();
+
+    List<MatchDetails> getMatchesOfTeam(String teamId);
 }
+

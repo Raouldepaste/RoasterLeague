@@ -1,12 +1,15 @@
 package org.rosterleague.servlet;
 
 import java.io.*;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 import jakarta.inject.Inject;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
 import org.rosterleague.common.LeagueDetails;
+import org.rosterleague.common.MatchDetails;
 import org.rosterleague.common.PlayerDetails;
 import org.rosterleague.common.Request;
 import org.rosterleague.common.TeamDetails;
@@ -25,9 +28,54 @@ public class MainServlet extends HttpServlet {
         printer = response.getWriter();
         response.setContentType("text/plain");
 
+        printLeaderBoard();
+
         getSomeInfo();
         getMoreInfo();
         removeInfo();
+    }
+
+    private void printLeaderBoard() {
+        try {
+            printer.println("League Leader Boards: ");
+            printer.println();
+
+            List<LeagueDetails> leagueList = ejbRequest.getAllLeagues();
+            for (LeagueDetails league : leagueList) {
+                printer.println("League: " + league.getName() + " (" + league.getSport() + ")");
+                List<TeamDetails> leaderBoard = ejbRequest.getTeamsOfLeague(league.getId());
+
+                leaderBoard.sort(Comparator.comparingInt(TeamDetails::getSeasonScore).reversed());
+
+                int rank = 1;
+                for (TeamDetails team : leaderBoard) {
+                    printer.println("  " + rank + ". Team: " + team.getName() + " Score: " + team.getSeasonScore());
+
+                    List<MatchDetails> matches = ejbRequest.getMatchesOfTeam(team.getId());
+                    for (MatchDetails match : matches) {
+                        String opponentTeamId = match.getHomeTeamId().equals(team.getId()) ? match.getAwayTeamId() : match.getHomeTeamId();
+                        TeamDetails opponentTeam = ejbRequest.getTeam(opponentTeamId);
+                        String result;
+                        if ((match.getHomeTeamId().equals(team.getId()) && match.getHomeScore() > match.getAwayScore()) ||
+                            (match.getAwayTeamId().equals(team.getId()) && match.getAwayScore() > match.getHomeScore())) {
+                            result = "Won";
+                        } else if (match.getHomeScore().equals(match.getAwayScore())) {
+                            result = "Tied";
+                        } else {
+                            result = "Lost";
+                        }
+                        printer.println("      Match vs " + opponentTeam.getName() + " on " + match.getMatchDate() + ": " + result +
+                                        " (" + match.getTeamScore(team.getId()) + "-" + match.getTeamScore(opponentTeam.getId()) + ")");
+                    }
+
+                    rank++;
+                }
+                printer.println();
+            }
+        } catch (Exception ex) {
+            printer.println("Caught an exception: " + ex.getClass() + " : " + ex.getMessage());
+            ex.printStackTrace(printer);
+        }
     }
 
     private void insertInfo() {
@@ -164,6 +212,40 @@ public class MainServlet extends HttpServlet {
             ejbRequest.addPlayer("P21", "T6");
             ejbRequest.addPlayer("P9", "T6");
             ejbRequest.addPlayer("P7", "T5");
+
+            // Matches for League L1 (Mountain - Soccer): T1, T2, T5 - Soccer scores typically 0-5
+            // Round 1
+            ejbRequest.addMatch(new MatchDetails("M1", "T1", "T2", LocalDateTime.of(2025, 12, 5, 15, 0), 2, 1, "L1"));
+            ejbRequest.addMatch(new MatchDetails("M2", "T1", "T5", LocalDateTime.of(2025, 12, 12, 15, 0), 3, 3, "L1"));
+            ejbRequest.addMatch(new MatchDetails("M3", "T2", "T5", LocalDateTime.of(2025, 12, 19, 15, 0), 0, 2, "L1"));
+            // Round 2 (return matches)
+            ejbRequest.addMatch(new MatchDetails("M4", "T2", "T1", LocalDateTime.of(2026, 1, 5, 15, 0), 1, 1, "L1"));
+            ejbRequest.addMatch(new MatchDetails("M5", "T5", "T1", LocalDateTime.of(2026, 1, 12, 15, 0), 0, 4, "L1"));
+            ejbRequest.addMatch(new MatchDetails("M6", "T5", "T2", LocalDateTime.of(2026, 1, 19, 15, 0), 3, 0, "L1"));
+
+            // Matches for League L2 (Valley - Basketball): T3, T4 - Basketball scores typically 80-120
+            ejbRequest.addMatch(new MatchDetails("M7", "T3", "T4", LocalDateTime.of(2025, 12, 6, 18, 0), 98, 102, "L2"));
+            ejbRequest.addMatch(new MatchDetails("M8", "T4", "T3", LocalDateTime.of(2025, 12, 13, 19, 0), 95, 105, "L2"));
+            ejbRequest.addMatch(new MatchDetails("M9", "T3", "T4", LocalDateTime.of(2025, 12, 20, 18, 0), 110, 108, "L2"));
+            ejbRequest.addMatch(new MatchDetails("M10", "T4", "T3", LocalDateTime.of(2026, 1, 8, 19, 0), 88, 92, "L2"));
+            ejbRequest.addMatch(new MatchDetails("M11", "T3", "T4", LocalDateTime.of(2026, 1, 15, 18, 0), 101, 101, "L2"));
+
+            // Matches for League L3 (Foothills - Soccer): T6, T7, T8 - Soccer scores typically 0-5
+            // Round 1
+            ejbRequest.addMatch(new MatchDetails("M12", "T6", "T7", LocalDateTime.of(2025, 12, 7, 14, 0), 1, 0, "L3"));
+            ejbRequest.addMatch(new MatchDetails("M13", "T6", "T8", LocalDateTime.of(2025, 12, 14, 14, 0), 2, 2, "L3"));
+            ejbRequest.addMatch(new MatchDetails("M14", "T7", "T8", LocalDateTime.of(2025, 12, 21, 14, 0), 4, 1, "L3"));
+            // Round 2 (return matches)
+            ejbRequest.addMatch(new MatchDetails("M15", "T7", "T6", LocalDateTime.of(2026, 1, 7, 14, 0), 1, 1, "L3"));
+            ejbRequest.addMatch(new MatchDetails("M16", "T8", "T6", LocalDateTime.of(2026, 1, 14, 14, 0), 0, 3, "L3"));
+            ejbRequest.addMatch(new MatchDetails("M17", "T8", "T7", LocalDateTime.of(2026, 1, 21, 14, 0), 0, 2, "L3"));
+
+            // Matches for League L4 (Alpine - Snowboarding): T9, T10 - Points-based scoring (0-100)
+            ejbRequest.addMatch(new MatchDetails("M18", "T9", "T10", LocalDateTime.of(2025, 12, 10, 10, 0), 85, 78, "L4"));
+            ejbRequest.addMatch(new MatchDetails("M19", "T10", "T9", LocalDateTime.of(2025, 12, 17, 11, 0), 92, 88, "L4"));
+            ejbRequest.addMatch(new MatchDetails("M20", "T9", "T10", LocalDateTime.of(2026, 1, 10, 10, 0), 91, 91, "L4"));
+            ejbRequest.addMatch(new MatchDetails("M21", "T10", "T9", LocalDateTime.of(2026, 1, 17, 11, 0), 80, 95, "L4"));
+
 
         } catch (Exception ex) {
             printer.println("Caught an exception: " + ex.getClass() + " : " + ex.getMessage());

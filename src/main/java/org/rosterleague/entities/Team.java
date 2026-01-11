@@ -34,15 +34,18 @@ public class Team implements Serializable {
     private String city;
     private Collection<Player> players;
     private League league;
-    
+    private Integer seasonScore;
+
+
     /** Creates a new instance of Team */
     public Team() {
     }
-    
+
     public Team(String id, String name, String city) {
         this.id = id;
         this.name = name;
         this.city = city;
+        seasonScore = 0;
     }
 
     @Id
@@ -93,12 +96,20 @@ public class Team implements Serializable {
     public void setLeague(League league) {
         this.league = league;
     }
-    
+
     public void addPlayer(Player player) {
         this.getPlayers().add(player);
     }
-    
+
     public void dropPlayer(Player player) {
         this.getPlayers().remove(player);
+    }
+
+    public Integer getSeasonScore() {
+        return seasonScore;
+    }
+
+    public void setSeasonScore(Integer seasonScore) {
+        this.seasonScore = seasonScore;
     }
 }
