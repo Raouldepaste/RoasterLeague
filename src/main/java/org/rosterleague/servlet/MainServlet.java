@@ -8,11 +8,7 @@ import java.util.List;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
-import org.rosterleague.common.LeagueDetails;
-import org.rosterleague.common.MatchDetails;
-import org.rosterleague.common.PlayerDetails;
-import org.rosterleague.common.Request;
-import org.rosterleague.common.TeamDetails;
+import org.rosterleague.common.*;
 
 @WebServlet(name = "mainServlet", value = "/")
 public class MainServlet extends HttpServlet {
@@ -43,6 +39,15 @@ public class MainServlet extends HttpServlet {
             List<LeagueDetails> leagueList = ejbRequest.getAllLeagues();
             for (LeagueDetails league : leagueList) {
                 printer.println("League: " + league.getName() + " (" + league.getSport() + ")");
+                if (league.getSeasonType() == SeasonType.SUMMER) {
+                    printer.println( "  Season Type: Summer\n");
+                } else if (league.getSeasonType() == SeasonType.ANY) {
+                    printer.println( "  Season Type: Any\n");
+                } else if (league.getSeasonType() == SeasonType.WINTER) {
+                    printer.println( "  Season Type: Winter\n");
+                }
+
+
                 List<TeamDetails> leaderBoard = ejbRequest.getTeamsOfLeague(league.getId());
 
                 leaderBoard.sort(Comparator.comparingInt(TeamDetails::getSeasonScore).reversed());
@@ -88,10 +93,10 @@ public class MainServlet extends HttpServlet {
     private void insertInfo() {
         try {
             // Leagues
-            ejbRequest.createLeague(new LeagueDetails("L1", "Mountain", "Soccer"));
-            ejbRequest.createLeague(new LeagueDetails("L2", "Valley", "Basketball"));
-            ejbRequest.createLeague(new LeagueDetails("L3", "Foothills", "Soccer"));
-            ejbRequest.createLeague(new LeagueDetails("L4", "Alpine", "Snowboarding"));
+            ejbRequest.createLeague(new LeagueDetails("L1", "Mountain", "Soccer", SeasonType.ANY));
+            ejbRequest.createLeague(new LeagueDetails("L2", "Valley", "Basketball", SeasonType.SUMMER));
+            ejbRequest.createLeague(new LeagueDetails("L3", "Foothills", "Soccer", SeasonType.ANY));
+            ejbRequest.createLeague(new LeagueDetails("L4", "Alpine", "Snowboarding", SeasonType.WINTER));
 
             // Teams
             ejbRequest.createTeamInLeague(new TeamDetails("T1", "Honey Bees", "Visalia"), "L1");

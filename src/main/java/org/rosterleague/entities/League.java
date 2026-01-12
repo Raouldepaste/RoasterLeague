@@ -15,12 +15,8 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collection;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-
+import jakarta.persistence.*;
+import org.rosterleague.common.SeasonType;
 
 @Entity
 @Table(name = "PERSISTENCE_ROSTER_LEAGUE")
@@ -31,7 +27,19 @@ public abstract class League implements Serializable {
     protected String name;
     protected String sport;
     protected Collection<Team> teams;
-        
+
+    protected SeasonType seasonType;
+
+    @Enumerated
+    @Column(name = "season_type")
+    public SeasonType getSeasonType() {
+        return seasonType;
+    }
+
+    public void setSeasonType(SeasonType seasonType) {
+        this.seasonType = seasonType;
+    }
+
     @Id
     public String getId() {
         return id;

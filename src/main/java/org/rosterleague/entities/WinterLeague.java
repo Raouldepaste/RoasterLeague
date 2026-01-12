@@ -16,6 +16,7 @@ import java.io.Serializable;
 
 import jakarta.persistence.Entity;
 import org.rosterleague.common.IncorrectSportException;
+import org.rosterleague.common.SeasonType;
 
 @Entity
 public class WinterLeague extends League implements Serializable {
@@ -26,10 +27,11 @@ public class WinterLeague extends League implements Serializable {
     public WinterLeague() {
     }
     
-    public WinterLeague(String id, String name, String sport) throws
+    public WinterLeague(String id, String name, String sport, SeasonType seasonType) throws
             IncorrectSportException {
         this.id = id;
         this.name = name;
+        this.seasonType = seasonType;
         if (sport.equalsIgnoreCase("hockey") ||
                 sport.equalsIgnoreCase("skiing") ||
                 sport.equalsIgnoreCase("snowboarding")) {
