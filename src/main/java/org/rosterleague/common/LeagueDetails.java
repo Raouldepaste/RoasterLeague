@@ -21,12 +21,11 @@ public class LeagueDetails implements Serializable {
     private final String id;
     private final String name;
     private final String sport;
+    private final SeasonType seasonType;
 
     public SeasonType getSeasonType() {
         return seasonType;
     }
-
-    private final SeasonType seasonType;
 
     public LeagueDetails(String id, String name, String sport, SeasonType seasonType) {
         this.id = id;

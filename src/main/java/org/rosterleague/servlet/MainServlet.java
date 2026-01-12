@@ -38,15 +38,7 @@ public class MainServlet extends HttpServlet {
 
             List<LeagueDetails> leagueList = ejbRequest.getAllLeagues();
             for (LeagueDetails league : leagueList) {
-                printer.println("League: " + league.getName() + " (" + league.getSport() + ")");
-                if (league.getSeasonType() == SeasonType.SUMMER) {
-                    printer.println( "  Season Type: Summer\n");
-                } else if (league.getSeasonType() == SeasonType.ANY) {
-                    printer.println( "  Season Type: Any\n");
-                } else if (league.getSeasonType() == SeasonType.WINTER) {
-                    printer.println( "  Season Type: Winter\n");
-                }
-
+                printer.println("League: " + league.getName() + " (" + league.getSport() + ")" + "\n Season Type: " + league.getSeasonType().toString() + "\n");
 
                 List<TeamDetails> leaderBoard = ejbRequest.getTeamsOfLeague(league.getId());
 
